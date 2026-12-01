@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# emacs-on-mac FILE...: 이 머신의 파일을 Mac 의 Emacs 로 편집한다.
+# Herdr 원격 세션(Mac 의 Herdr.app 이 보여 주는 이 머신의 hc 터미널)에서 $EDITOR/$VISUAL 로
+# 쓴다 — 예: Claude Code 의 ctrl+g. ~/.zshenv 가 hc 터미널(HC_TERMINAL_ID)에서만 지정한다.
+#
+# Mac(Herdr 머신 $EMACS_ON_MAC_MACHINE, 기본 macbook)의 hc 터미널에서 emacsclient 를 띄워
+# TRAMP sshx 로 파일을 연다. sshx 는 로그인 zsh 를 거치지 않는다 — oh-my-zsh 프롬프트(λ)를
+# TRAMP 가 알아보지 못해 ssh 방식은 멈춘다. C-x # 로 끝낼 때까지 시간 제한 없이 기다리고
+# emacsclient 의 종료 코드로 끝난다. Mac 에 보이는 Emacs 창이 없으면 새 창을 띄우고, C-x # 가
+# 그 창을 닫는다.
+set -euo pipefail
+mac="${EMACS_ON_MAC_MACHINE:-macbook}"
+self="${EMACS_ON_MAC_HOST:-desktop}" # Mac 의 ~/.ssh/config 가 이 머신을 부르는 이름
+
+args=()
+for a in "$@"; do
+  case "$a" in
+    -* | +* | /*) args+=("$a") ;;
+    *) args+=("$PWD/$a") ;;
+  esac
+done
+
+gui="$(hc exec --on "$mac" -- emacsclient -e \
+  '(if (seq-some (lambda (f) (and (display-graphic-p f) (frame-visible-p f))) (frame-list)) "yes" "no")' \
+  2>/dev/null || true)"
+frame=()
+[ "$gui" = '"yes"' ] || frame=(-c)
+
+t="$(hc run --on "$mac" --bg --no-notify --json -- \
+  emacsclient "${frame[@]}" -T "/sshx:$self:" "${args[@]}" | jq -r '.address // empty')"
+[ -n "$t" ] || {
+  echo "emacs-on-mac: $mac 에서 emacsclient 를 띄우지 못했습니다" >&2
+  exit 1
+}
+
+while :; do
+  hc wait "$t" --timeout 600 >/dev/null 2>&1 || true
+  state="$(hc get "$t" --json 2>/dev/null | jq -r '.state // "gone"')"
+  [ "$state" = live ] || break
+done
+code="$(hc get "$t" --json 2>/dev/null | jq -r '.exit_code // 0')"
+hc rm "$t" >/dev/null 2>&1 || true
+exit "$code"
