@@ -8,6 +8,10 @@ Documents
 .config/zsh
 .config/bat
 {{ end }}
+{{ if or (ne .chezmoi.os "linux") .isWSL }}
+# Linux desktop 전용: Herdr 원격 세션의 에디터를 Mac 의 Emacs 로(~/.zshenv 가 hc 터미널에서 지정)
+.local/bin/emacs-on-mac
+{{ end }}
 {{ if ne .chezmoi.os "darwin" }}
 # macOS 전용: Java 21 을 /usr/bin/java 래퍼에 등록(~/Library/Java)
 Library

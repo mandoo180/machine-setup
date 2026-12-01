@@ -74,6 +74,12 @@ update    # 패키지 업그레이드(brew/apt/winget) + rebuild
   [`docs/migrate-from-nix-darwin.md`](docs/migrate-from-nix-darwin.md) 순서로 옮긴다(nix 를 지우기 전에 전환·확인)
 - 공개 저장소에 둘 수 없는 머신별 값(회사 주소, 업무용 별칭·PATH)은 저장소 밖 `~/.zshenv.local`(모든 zsh)·
   `~/.zshrc.local`(대화형)에 둔다 — 있을 때만 읽힌다
+- **Herdr 원격 세션의 에디터(Ubuntu desktop)** — Mac 의 Herdr.app 으로 desktop 세션을 쓸 때, hc 터미널
+  (`HC_TERMINAL_ID` 가 있을 때)에서는 `EDITOR`·`VISUAL` 이 `emacs-on-mac` 이다. Claude Code 의 ctrl+g 가
+  Mac 의 Emacs 에 그 파일을 TRAMP(`/sshx:desktop:`)로 열고, `C-x #` 로 끝내면 돌아온다(시간 제한 없음).
+  조건: desktop 의 hc 가 Mac 을 머신 `macbook` 으로 연결, Mac 의 `~/.ssh/config` 에 `Host desktop`, Mac 에
+  Emacs 서버. 이름이 다르면 `~/.zshenv.local` 에 `EMACS_ON_MAC_MACHINE`·`EMACS_ON_MAC_HOST`. 이미 떠 있는
+  셸·Claude 세션은 환경을 다시 읽어야(새 탭 또는 재시작) 적용된다
 
 ## 테스트
 

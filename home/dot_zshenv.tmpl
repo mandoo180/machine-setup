@@ -5,6 +5,11 @@ source "$HOME/.config/zsh/path.zsh"
 # Environment
 export EDITOR="emacsclient -a nvim"
 export VISUAL="emacsclient -a nvim"
+{{- if and (eq .chezmoi.os "linux") (not .isWSL) }}
+# Herdr 원격 세션(Mac 의 Herdr.app 이 보여 주는 이 머신의 hc 터미널)에서는 Mac 의 Emacs 로 편집한다
+# (~/.local/bin/emacs-on-mac). 이 머신 앞에서 직접 쓰는 터미널은 위 설정 그대로다.
+[ -n "${HC_TERMINAL_ID:-}" ] && export EDITOR="emacs-on-mac" VISUAL="emacs-on-mac"
+{{- end }}
 export PAGER="less"
 export LANG="en_US.UTF-8"
 export LC_ALL="en_US.UTF-8"
